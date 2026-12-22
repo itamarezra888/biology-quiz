@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>תרגול לביולוגיה - כיתה ט': שומנים וחלבונים</title>
+    <style>
+        :root {
+            --primary: #1F4E79;
+            --primary-light: #2E75B6;
+            --accent: #00A896;
+            --bg: #F4F7FA;
+            --card-bg: #FFFFFF;
+            --text: #222B35;
+            --muted: #5A6B7C;
+            --correct: #1E8449;
+            --correct-bg: #E8F8F0;
+            --wrong: #C0392B;
+            --wrong-bg: #FDEDEC;
+            --border: #DCE4EC;
+        }
+        * {
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Arial, sans-serif;
+        }
+        body {
+            margin: 0;
+            background-color: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+        }
+        header {
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            color: white;
+            padding: 2rem 1rem;
+            text-align: center;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.12);
+        }
+        header h1 {
+            margin: 0 0 0.5rem 0;
+            font-size: 2rem;
+        }
+        header p {
+            margin: 0;
+            opacity: 0.9;
+            font-size: 1.1rem;
+        }
+        .container {
+            max-width: 960px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+        .tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+            justify-content: center;
+        }
+        .tab-btn {
+            background: var(--card-bg);
+            border: 2px solid var(--border);
+            color: var(--primary);
+            padding: 0.75rem 1.4rem;
+            font-size: 1rem;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .tab-btn:hover {
+            border-color: var(--primary-light);
+            background: #EBF3FA;
+        }
+        .tab-btn.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+        .section {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+        .section.active {
+            display: block;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 1.5rem;
+            margin-bottom: 1.25rem;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+        }
+        .card h2 {
+            color: var(--primary);
+            margin-top: 0;
+            border-bottom: 2px solid var(--border);
+            padding-bottom: 0.5rem;
+        }
+        .card h3 {
+            color: var(--primary-light);
+            margin-bottom: 0.4rem;
+        }
+        /* Flashcards */
+        .flashcards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 1rem;
+        }
+        .flashcard {
+            background: transparent;
+            height: 170px;
+            perspective: 1000px;
+            cursor: pointer;
+        }
+        .flashcard-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            text-align: center;
+            transition: transform 0.5s;
+            transform-style: preserve-3d;
+        }
+        .flashcard.flipped .flashcard-inner {
+            transform: rotateY(180deg);
+        }
+        .flashcard-front, .flashcard-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 10px;
+            padding: 1rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+        }
+        .flashcard-front {
+            background: linear-gradient(135deg, #FFFFFF, #EDF4FA);
+            border: 2px solid var(--primary-light);
+            color: var(--primary);
+            font-weight: bold;
+            font-size: 1.05rem;
+        }
+        .flashcard-front small {
+            margin-top: 0.5rem;
+            font-weight: normal;
+            color: var(--muted);
+            font-size: 0.8rem;
+        }
+        .flashcard-back {
+            background: var(--primary);
+            color: white;
+            transform: rotateY(180deg);
+            font-size: 0.95rem;
+            overflow-y: auto;
+        }
+        /* Quiz */
+        .quiz-question {
+            margin-bottom: 1.5rem;
+            padding-bottom: 1.25rem;
+            border-bottom: 1px dashed var(--border);
+        }
+        .quiz-question:last-of-type {
+            border-bottom: none;
+        }
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            margin-top: 0.75rem;
+        }
+        .option-btn {
+            text-align: right;
+            background: #F8FAFC;
+            border: 1.5px solid var(--border);
+            border-radius: 8px;
+            padding: 0.7rem 1rem;
+            font-size: 0.98rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            color: var(--text);
+        }
+        .option-btn:hover:not(:disabled) {
+            background: #EBF3FA;
+            border-color: var(--primary-light);
+        }
+        .option-btn.correct {
+            background: var(--correct-bg);
+            border-color: var(--correct);
+            color: var(--correct);
+            font-weight: bold;
+        }
+        .option-btn.wrong {
+            background: var(--wrong-bg);
+            border-color: var(--wrong);
+            color: var(--wrong);
+        }
+        .explanation {
+            display: none;
+            margin-top: 0.6rem;
+            padding: 0.75rem 1rem;
+            border-radius: 6px;
+            background: #F0F4F8;
+            font-size: 0.92rem;
+            border-right: 4px solid var(--primary-light);
+        }
+        .explanation.show {
+            display: block;
+        }
+        .score-box {
+            background: var(--primary);
+            color: white;
+            padding: 1rem;
+            border-radius: 8px;
+            text-align: center;
+            font-size: 1.2rem;
+            font-weight: bold;
+            margin-bottom: 1.5rem;
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+        .reset-btn {
+            background: var(--accent);
+            color: white;
+            border: none;
+            padding: 0.5rem 1.2rem;
+            border-radius: 6px;
+            font-size: 0.95rem;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .reset-btn:hover {
+            opacity: 0.9;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 0.5rem;
+        }
+        th, td {
+            border: 1px solid var(--border);
+            padding: 0.65rem;
+            text-align: right;
+        }
+        th {
+            background: #EBF3FA;
+            color: var(--primary);
+        }
+        footer {
+            text-align: center;
+            padding: 1.5rem;
+            color: var(--muted);
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>תרגול וחזרה לקראת המבחן בביולוגיה (כיתה ט')</h1>
+    <p>נושאים: שומנים (עמ' 91–93) וחלבונים (עמ' 94–99)</p>
+</header>
+
+<div class="container">
+    <div class="tabs">
+        <button class="tab-btn active" onclick="showTab('partA', this)">חלק א': תשובות וסיכום</button>
+        <button class="tab-btn" onclick="showTab('partB', this)">חלק ב': כרטיסיות חזרה</button>
+        <button class="tab-btn" onclick="showTab('partC', this)">חלק ג': שאלון מסכם אינטראקטיבי</button>
+    </div>
+
+    <!-- PART A -->
+    <div id="partA" class="section active">
+        <div class="card">
+            <h2>פרק 1: שומנים (עמודים 91–93)</h2>
+            <h3>1. מהם תפקידי השומנים?</h3>
+            <ul>
+                <li><strong>מאגר אנרגיה (חומרי תשמורת):</strong> נאגרים בגוף לשימוש עתידי ומספקים אנרגיה.</li>
+                <li><strong>בידוד תרמי:</strong> מונעים איבוד חום ומסייעים בשמירה על טמפרטורת הגוף.</li>
+                <li><strong>הגנה על איברים:</strong> מגינים על איברים פנימיים מפני פגיעה וזעזועים.</li>
+                <li><strong>בניית תאים:</strong> מהווים מרכיב עיקרי בקרומי התאים.</li>
+                <li><strong>חומרי מוצא:</strong> מרכיבים הורמונים סטרואידיים, ויטמין D ומלחי מרה.</li>
+            </ul>
+
+            <h3>2. מאיזה סוגי אטומים מורכבים השומנים והאם הם תרכובת אורגנית?</h3>
+            <p>השומנים מורכבים מאטומים של <strong>פחמן (C), מימן (H) וחמצן (O)</strong>. הם <strong>תרכובת אורגנית</strong> משום שהם מבוססים על שלד של אטומי פחמן שקשורים אליהם אטומי מימן ומצויים ביצורים חיים.</p>
+
+            <h3>3. מה התכונה המשותפת לכל השומנים?</h3>
+            <p>כל השומנים <strong>אינם מסיסים במים</strong> (כשמערבבים שמן ומים הם נפרדים לשתי שכבות).</p>
+
+            <h3>4. מבנה וזיהוי שומנים:</h3>
+            <ul>
+                <li><strong>טריגליצרידים:</strong> בנויים ממולקולה אחת של <strong>גליצרול</strong> הקשורה ל-<strong>3 חומצות שומן</strong>.</li>
+                <li><strong>כולסטרול:</strong> שייך לסטרואידים (מבנה של 4 טבעות), מצוי רק במזון מהחי, ורובו מיוצר בכבד.</li>
+                <li><strong>בדיקת זיהוי על נייר:</strong> שומן משאיר על הנייר <strong>כתם שקוף שאינו מתייבש ואינו נעלם</strong>.</li>
+            </ul>
+        </div>
+
+        <div class="card">
+            <h2>פרק 2: חלבונים (עמודים 94–99)</h2>
+            <h3>1. תפקידי החלבונים בגוף:</h3>
+            <ul>
+                <li><strong>חלבונים מבניים:</strong> מרכיבים את מבנה התאים והרקמות (כגון קרטין בשיער ובציפורניים, חלבוני שריר, וקולגן ברקמות חיבור).</li>
+                <li><strong>חלבונים תפקודיים ("חלבוני פעולה"):</strong> משתתפים בתהליכים חיוניים (כגון נוגדנים, המוגלובין המוביל חמצן, הורמונים כמו אינסולין, ואנזימים המזרזים תגובות כימיות).</li>
+            </ul>
+
+            <h3>2. מבנה החלבונים ואבני הבניין:</h3>
+            <p>החלבונים בנויים משרשראות של <strong>חומצות אמיניות</strong> (קיימות כ-20 חומצות אמיניות שונות). מלבד פחמן, מימן וחמצן, הם מכילים גם <strong>חנקן (N)</strong> (וחלקם גם גופרית). המידע לרצף החומצות האמיניות שמור ב-DNA.</p>
+
+            <h3>3. מבנה מרחבי ודנטורציה (הרס המבנה):</h3>
+            <p>שרשרת החומצות האמיניות מתקפלת ויוצרת <strong>מבנה מרחבי תלת-ממדי</strong> הקובע את תפקוד החלבון. תנאים קיצוניים כמו <strong>טמפרטורה גבוהה</strong> או <strong>סביבה חומצית / בסיסית (pH קיצוני)</strong> גורמים להרס המבנה המרחבי ולפגיעה בפעילות החלבון (לעיתים באופן בלתי הפיך, כמו חלבון הביצה בזמן בישול).</p>
+
+            <h3>4. זיהוי חלבונים (תמיסת ביורט):</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>מבחנה</th>
+                        <th>החומר הנבדק</th>
+                        <th>תוצאה צפויה עם ביורט</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr><td>1</td><td>מים מזוקקים (בקרה)</td><td>כחול/תכלת (אין שינוי צבע)</td></tr>
+                    <tr><td>2</td><td>תמיסת גלוקוז (פחמימה)</td><td>כחול/תכלת (אין חלבון)</td></tr>
+                    <tr><td>3</td><td>תמיסת עמילן (פחמימה)</td><td>כחול/תכלת (אין חלבון)</td></tr>
+                    <tr><td>4</td><td>חלבון ביצה</td><td><strong>סגול</strong> (מעיד על נוכחות חלבון)</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- PART B -->
+    <div id="partB" class="section">
+        <div class="card">
+            <h2>משימת חזרה – כרטיסיות לפרק 1: שומנים</h2>
+            <p>לחצו על כל כרטיסייה כדי להפוך אותה ולראות את התשובה:</p>
+            <div class="flashcards-grid">
+                <div class="flashcard" onclick="this.classList.toggle('flipped')">
+                    <div class="flashcard-inner">
+                        <div class="flashcard-front">מהי התכונה המשותפת לכל השומנים?<small>(לחצו להיפוך)</small></div>
+                        <div class="flashcard-back">הם אינם מסיסים במים (הידרופוביים).</div>
+                    </div>
+                </div>
+                <div class="flashcard" onclick="this.classList.toggle('flipped')">
+                    <div class="flashcard-inner">
+                        <div class="flashcard-front">ממה בנוי טריגליצריד?<small>(לחצו להיפוך)</small></div>
+                        <div class="flashcard-back">ממולקולת גליצרול אחת הקשורה ל-3 חומצות שומן.</div>
+                    </div>
+                </div>
+                <div class="flashcard" onclick="this.classList.toggle('flipped')">
+                    <div class="flashcard-inner">
+                        <div class="flashcard-front">מה ההבדל בין שומן (Fat) לשמן (Oil)?<small>(לחצו להיפוך)</small></div>
+                        <div class="flashcard-back">שומנים לרוב מוצקים בטמפ' החדר (מהחי), ושמנים נוזליים (מהצומח).</div>
+                    </div>
+                </div>
+                <div class="flashcard" onclick="this.classList.toggle('flipped')">
+                    <div class="flashcard-inner">
+                        <div class="flashcard-front">איך מזהים שומן על גבי נייר?<small>(לחצו להיפוך)</small></div>
+                        <div class="flashcard-back">מופיע כתם שקוף שאינו מתייבש ואינו נעלם.</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>משימת חזרה – כרטיסיות לפרק 2: חלבונים</h2>
+            <p>לחצו על כל כרטיסייה כדי להפוך אותה ולראות את התשובה:</p>
+            <div class="flashcards-grid">
+                <div class="flashcard" onclick="this.classList.toggle('flipped')">
+                    <div class="flashcard-inner">
+                        <div class="flashcard-front">מהן אבני הבניין של החלבונים?<small>(לחצו להיפוך)</small></div>
+                        <div class="flashcard-back">חומצות אמיניות (כ-20 סוגים שונים).</div>
+                    </div>
+                </div>
+                <div class="flashcard" onclick="this.classList.toggle('flipped')">
+                    <div class="flashcard-inner">
+                        <div class="flashcard-front">איזה אטום נמצא בחלבונים ולא בשומנים/פחמימות?<small>(לחצו להיפוך)</small></div>
+                        <div class="flashcard-back">חנקן (N) (ובחלק מהחלבונים גם גופרית).</div>
+                    </div>
+                </div>
+                <div class="flashcard" onclick="this.classList.toggle('flipped')">
+                    <div class="flashcard-inner">
+                        <div class="flashcard-front">מה גורם להרס המבנה המרחבי של חלבון?<small>(לחצו להיפוך)</small></div>
+                        <div class="flashcard-back">טמפרטורה גבוהה או שינוי קיצוני ב-pH (חומציות/בסיסיות גבוהה).</div>
+                    </div>
+                </div>
+                <div class="flashcard" onclick="this.classList.toggle('flipped')">
+                    <div class="flashcard-inner">
+                        <div class="flashcard-front">איזה אינדיקטור מזהה חלבונים ומה הצבע?<small>(לחצו להיפוך)</small></div>
+                        <div class="flashcard-back">תמיסת ביורט – משנה את צבעה לסגול בנוכחות חלבון.</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- PART C -->
+    <div id="partC" class="section">
+        <div class="score-box">
+            <span>ניקוד: <span id="score">0</span> / <span id="total">8</span></span>
+            <span>נענו: <span id="answered">0</span> / 8</span>
+            <button class="reset-btn" onclick="resetQuiz()">התחל מחדש</button>
+        </div>
+        <div class="card" id="quiz-container"></div>
+    </div>
+</div>
+
+<footer>
+    נבנה ככלי עזר ללמידה ותרגול לביולוגיה – כיתה ט'. בהצלחה במבחן!
+</footer>
+
+<script>
+    function showTab(tabId, btn) {
+        document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.getElementById(tabId).classList.add('active');
+        btn.classList.add('active');
+    }
+
+    const quizData = [
+        {
+            q: "1. איזו מהתוצאות הבאות בניסוי זיהוי שומנים על גבי נייר מעידה על נוכחות שומן?",
+            options: [
+                "כתם רטוב שמתייבש ונעלם לאחר כמה דקות",
+                "הופעת צבע סגול לאחר טפטוף מים",
+                "הופעת כתם שקוף שאינו מתייבש ואינו נעלם",
+                "התמוססות מלאה של החומר בכוס מים"
+            ],
+            correct: 2,
+            explanation: "נכון! כתם שקוף שאינו מתייבש מעיד על שומן. מים מתאדים, צבע סגול קשור לזיהוי חלבונים בביורט, ושומן אינו מתמוסס במים."
+        },
+        {
+            q: "2. ממה בנויה מולקולת שומן מסוג טריגליצריד?",
+            options: [
+                "שרשרת של חומצות אמיניות",
+                "מולקולת גליצרול אחת הקשורה ל-3 חומצות שומן",
+                "4 טבעות פחמן",
+                "מולקולת גלוקוז ושתי חומצות שומן"
+            ],
+            correct: 1,
+            explanation: "נכון! טריגליצריד מורכב מגליצרול הקשור לשלוש מולקולות של חומצות שומן."
+        },
+        {
+            q: "3. מה ההבדל העיקרי בין שומנים (Fats) לשמנים (Oils) בטמפרטורת החדר?",
+            options: [
+                "שומנים מסיסים במים ושמנים לא",
+                "שמנים מגיעים רק מהחי ושומנים רק מהצומח",
+                "שומנים מכילים חנקן ושמנים לא",
+                "שומנים מוצקים (בעיקר מהחי) ושמנים נוזליים (בעיקר מהצומח)"
+            ],
+            correct: 3,
+            explanation: "נכון! בטמפרטורת החדר שומנים הם לרוב מוצקים ושמנים הם נוזליים. שניהם אינם מסיסים במים ואינם מכילים חנקן."
+        },
+        {
+            q: "4. איזה משפט נכון לגבי כולסטרול?",
+            options: [
+                "מצוי בכמויות גדולות בשמן זית ואבוקדו",
+                "אין לו שום תפקיד חיוני בגוף",
+                "רובו מיוצר בכבד וחלקו מגיע ממזון שמקורו בבעלי חיים בלבד",
+                "LDL הוא ה'כולסטרול הטוב' המפנה עודפים לכבד"
+            ],
+            correct: 2,
+            explanation: "נכון! כולסטרול מצוי רק במזון מהחי ורובו מיוצר בגוף בכבד. HDL הוא ה'כולסטרול הטוב' ואילו LDL הוא ה'רע'."
+        },
+        {
+            q: "5. מהו התפקיד העיקרי של החלבונים שבמזון?",
+            options: [
+                "שמירה על טמפרטורת הגוף",
+                "הרכבת חלבונים חדשים לבניית התאים והרקמות",
+                "יצירת מאגר אנרגיה עיקרי לשעת מחסור",
+                "הפיכה לגליצרול בתאים"
+            ],
+            correct: 1,
+            explanation: "נכון! החלבונים במזון מתפרקים לחומצות אמיניות שמהן הגוף מרכיב חלבונים חדשים לבניית התאים והרקמות."
+        },
+        {
+            q: "6. כיצד ניתן לזהות חלבון במעבדה?",
+            options: [
+                "באמצעות תמיסת ביורט שמשנה את צבעה לסגול",
+                "באמצעות טפטוף על נייר וקבלת כתם שקוף",
+                "באמצעות ערבוב במים וקבלת שתי שכבות",
+                "באמצעות חימום במים קרים"
+            ],
+            correct: 0,
+            explanation: "נכון! תמיסת ביורט היא האינדיקטור לזיהוי חלבונים והיא משנה צבעה לסגול בנוכחותם."
+        },
+        {
+            q: "7. מדוע חימום גבוה או חומציות קיצונית פוגעים בפעילות של חלבונים?",
+            options: [
+                "הם ממיסים את אטומי הפחמן במים",
+                "הם הורסים את המבנה המרחבי התלת-ממדי של החלבון",
+                "הם הופכים את החלבון לשומן",
+                "הם מוסיפים חומצות אמיניות מיותרות"
+            ],
+            correct: 1,
+            explanation: "נכון! תפקוד החלבון תלוי במבנה המרחבי שלו. תנאי טמפרטורה ו-pH קיצוניים הורסים מבנה זה ופוגעים בפעילותו."
+        },
+        {
+            q: "8. מה קורה בטרשת עורקים?",
+            options: [
+                "מחסור מוחלט בשומנים גורם להתייבשות התאים",
+                "פירוק מהיר מדי של חלבונים בכבד",
+                "עודפי שומנים וכולסטרול LDL שוקעים בדפנות העורקים ומצרים אותם",
+                "שומנים בלתי רוויים מחזקים את דפנות העורקים"
+            ],
+            correct: 2,
+            explanation: "נכון! שקיעת כולסטרול LDL ושומנים בדפנות העורקים מצרה את כלי הדם ועלולה לחסום את זרימת הדם."
+        }
+    ];
+
+    let score = 0;
+    let answered = 0;
+
+    function renderQuiz() {
+        const container = document.getElementById('quiz-container');
+        container.innerHTML = '<h2>שאלון חזרה מסכם – שומנים וחלבונים</h2>';
+        quizData.forEach((item, idx) => {
+            const qDiv = document.createElement('div');
+            qDiv.className = 'quiz-question';
+            qDiv.innerHTML = `<h3>${item.q}</h3>`;
+            const optsDiv = document.createElement('div');
+            optsDiv.className = 'options';
+            const expDiv = document.createElement('div');
+            expDiv.className = 'explanation';
+            expDiv.innerText = item.explanation;
+
+            item.options.forEach((opt, optIdx) => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn';
+                btn.innerText = opt;
+                btn.onclick = function() {
+                    if (optsDiv.dataset.answered) return;
+                    optsDiv.dataset.answered = "true";
+                    answered++;
+                    document.getElementById('answered').innerText = answered;
+                    const allBtns = optsDiv.querySelectorAll('.option-btn');
+                    allBtns.forEach(b => b.disabled = true);
+                    if (optIdx === item.correct) {
+                        btn.classList.add('correct');
+                        score++;
+                        document.getElementById('score').innerText = score;
+                    } else {
+                        btn.classList.add('wrong');
+                        allBtns[item.correct].classList.add('correct');
+                    }
+                    expDiv.classList.add('show');
+                };
+                optsDiv.appendChild(btn);
+            });
+            qDiv.appendChild(optsDiv);
+            qDiv.appendChild(expDiv);
+            container.appendChild(qDiv);
+        });
+        document.getElementById('total').innerText = quizData.length;
+    }
+
+    function resetQuiz() {
+        score = 0;
+        answered = 0;
+        document.getElementById('score').innerText = 0;
+        document.getElementById('answered').innerText = 0;
+        renderQuiz();
+    }
+
+    renderQuiz();
+</script>
+
+</body>
+</html>
