@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ביו-מאסטר | כיתה ט': שומנים וחלבונים</title>
+    <title>ביו-מאסטר | כיתה ט': פחמימות, שומנים וחלבונים</title>
     <style>
         :root {
             --bg: #F1F5F9;
@@ -13,6 +13,9 @@
             --text-muted: #475569;
             --border: #E2E8F0;
             --primary: #2563EB;
+            --carbs: #10B981;
+            --carbs-dark: #047857;
+            --carbs-soft: #D1FAE5;
             --fats: #F59E0B;
             --fats-dark: #B45309;
             --fats-soft: #FEF3C7;
@@ -34,6 +37,7 @@
             --text: #F8FAFC;
             --text-muted: #94A3B8;
             --border: #334155;
+            --carbs-soft: rgba(16, 185, 129, 0.18);
             --fats-soft: rgba(245, 158, 11, 0.18);
             --proteins-soft: rgba(14, 165, 233, 0.18);
             --success-soft: rgba(16, 185, 129, 0.2);
@@ -43,13 +47,15 @@
         * { box-sizing: border-box; font-family: system-ui, -apple-system, 'Segoe UI', Arial, sans-serif; margin: 0; padding: 0; }
         body { background: var(--bg); color: var(--text); line-height: 1.65; transition: background 0.3s, color 0.3s; }
         .app { display: flex; min-height: 100vh; }
+
+        /* Sidebar */
         .sidebar {
             width: var(--sidebar-w); background: var(--surface); border-left: 1px solid var(--border);
             padding: 1.5rem 1.1rem; display: flex; flex-direction: column;
-            position: sticky; top: 0; height: 100vh; overflow-y: auto; z-index: 100;
+            position: sticky; top: 0; height: 100vh; overflow-y: auto; z-index: 1000;
             transition: transform 0.3s ease;
         }
-        .brand { display: flex; align-items: center; gap: 0.75rem; padding-bottom: 1.25rem; border-bottom: 1px solid var(--border); margin-bottom: 1.25rem; }
+        .brand { display: flex; align-items: center; gap: 0.75rem; padding-bottom: 1.25rem; border-bottom: 1px solid var(--border); margin-bottom: 1.25rem; cursor: pointer; }
         .brand-icon { width: 44px; height: 44px; border-radius: 12px; background: linear-gradient(135deg, #2563EB, #0EA5E9); color: white; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; }
         .brand-text h2 { font-size: 1.25rem; font-weight: 900; line-height: 1.2; }
         .brand-text span { font-size: 0.8rem; color: var(--text-muted); }
@@ -62,91 +68,133 @@
         }
         .nav-btn:hover { background: var(--surface-2); }
         .nav-btn.active { background: linear-gradient(135deg, #2563EB, #0EA5E9); color: white; font-weight: 700; }
+        .nav-btn.active-carbs { background: linear-gradient(135deg, #10B981, #059669); color: white; font-weight: 700; }
         .nav-btn.active-fats { background: linear-gradient(135deg, #F59E0B, #D97706); color: white; font-weight: 700; }
         .nav-btn.active-proteins { background: linear-gradient(135deg, #0EA5E9, #0284C7); color: white; font-weight: 700; }
+
         .progress-card { background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; padding: 0.85rem; margin-bottom: 0.5rem; }
         .progress-header { display: flex; justify-content: space-between; font-size: 0.82rem; font-weight: 700; margin-bottom: 0.4rem; }
         .progress-track { width: 100%; height: 8px; background: var(--border); border-radius: 99px; overflow: hidden; }
         .progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #10B981, #0EA5E9); border-radius: 99px; transition: width 0.4s; }
         .sidebar-footer { margin-top: auto; padding-top: 1rem; border-top: 1px solid var(--border); }
         .theme-toggle { width: 100%; padding: 0.65rem; border-radius: 10px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); font-weight: 700; cursor: pointer; }
-        .mobile-bar { display: none; background: var(--surface); border-bottom: 1px solid var(--border); padding: 0.8rem 1rem; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 90; }
-        .menu-toggle { background: var(--primary); color: white; border: none; border-radius: 10px; padding: 0.45rem 0.9rem; font-weight: 700; cursor: pointer; }
-        .overlay { display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.5); z-index: 95; }
+
+        /* Mobile Topbar */
+        .mobile-bar { display: none; background: var(--surface); border-bottom: 1px solid var(--border); padding: 0.8rem 1rem; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 900; }
+        .menu-toggle { background: var(--primary); color: white; border: none; border-radius: 10px; padding: 0.45rem 0.9rem; font-weight: 700; cursor: pointer; font-size: 0.95rem; }
+        .overlay { display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.5); z-index: 950; }
+
+        /* Main */
         .main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
         .hero { background: linear-gradient(135deg, #1E3A8A, #2563EB, #0EA5E9); color: white; padding: 2rem 1.8rem; }
         .hero h1 { font-size: 1.9rem; font-weight: 900; margin-bottom: 0.25rem; }
         .hero p { opacity: 0.92; font-size: 1rem; }
-        .content { max-width: 1100px; width: 100%; margin: 1.5rem auto; padding: 0 1.2rem; flex: 1; }
-        .search-bar { margin-bottom: 1.25rem; }
-        .search-input { width: 100%; padding: 0.8rem 1.1rem; border-radius: 12px; border: 1.5px solid var(--border); background: var(--surface); color: var(--text); font-size: 1rem; outline: none; }
+        .content { max-width: 1180px; width: 100%; margin: 1.5rem auto; padding: 0 1.2rem; flex: 1; }
+
+        /* Search Bar */
+        .search-bar { margin-bottom: 1.25rem; position: relative; }
+        .search-input { width: 100%; padding: 0.85rem 1.1rem; border-radius: 12px; border: 1.5px solid var(--border); background: var(--surface); color: var(--text); font-size: 1rem; outline: none; box-shadow: 0 2px 6px rgba(0,0,0,0.03); }
+        .search-input:focus { border-color: var(--primary); }
+        .no-results { display: none; text-align: center; padding: 2rem; background: var(--surface); border-radius: var(--radius); border: 1px dashed var(--border); color: var(--text-muted); margin-bottom: 1.5rem; font-weight: 600; }
+
         .section { display: none; }
-        .section.active { display: block; }
-        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; align-items: start; }
-        .grid-2.single { grid-template-columns: 1fr; }
+        .section.active { display: block; animation: fadeIn 0.25s ease; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* Home Dashboard */
+        .home-welcome { text-align: center; margin-bottom: 1.8rem; }
+        .home-welcome h2 { font-size: 1.7rem; font-weight: 900; margin-bottom: 0.4rem; }
+        .home-welcome p { color: var(--text-muted); font-size: 1.05rem; }
+        .home-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 1.15rem; margin-bottom: 1.8rem; }
+        .home-card {
+            background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+            padding: 1.4rem; text-align: center; box-shadow: var(--shadow); cursor: pointer;
+            transition: transform 0.2s, border-color 0.2s; display: flex; flex-direction: column; align-items: center; gap: 0.55rem;
+        }
+        .home-card:hover { transform: translateY(-4px); border-color: var(--primary); }
+        .home-card .icon { font-size: 2.2rem; }
+        .home-card h3 { font-size: 1.15rem; font-weight: 800; }
+        .home-card p { font-size: 0.88rem; color: var(--text-muted); }
+        .home-card.carbs-border { border-top: 5px solid var(--carbs); }
+        .home-card.fats-border { border-top: 5px solid var(--fats); }
+        .home-card.proteins-border { border-top: 5px solid var(--proteins); }
+        .home-card.primary-border { border-top: 5px solid var(--primary); }
+        .home-card.success-border { border-top: 5px solid var(--success); }
+
+        .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.25rem; align-items: start; }
+        .grid-3.single { grid-template-columns: 1fr; }
         .hidden { display: none !important; }
-        .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.5rem; box-shadow: var(--shadow); margin-bottom: 1.25rem; }
+        .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.4rem; box-shadow: var(--shadow); margin-bottom: 1.25rem; }
+        .card.carbs { border-top: 6px solid var(--carbs); }
         .card.fats { border-top: 6px solid var(--fats); }
         .card.proteins { border-top: 6px solid var(--proteins); }
-        .card-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1rem; padding-bottom: 0.6rem; border-bottom: 2px solid var(--border); }
-        .card-title { font-size: 1.35rem; font-weight: 900; }
+        .card-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1rem; padding-bottom: 0.6rem; border-bottom: 2px solid var(--border); flex-wrap: wrap; gap: 0.5rem; }
+        .card-title { font-size: 1.3rem; font-weight: 900; }
+        .card.carbs .card-title { color: var(--carbs-dark); }
         .card.fats .card-title { color: var(--fats-dark); }
         .card.proteins .card-title { color: var(--proteins-dark); }
+        [data-theme="dark"] .card.carbs .card-title { color: #34D399; }
         [data-theme="dark"] .card.fats .card-title { color: #FBBF24; }
         [data-theme="dark"] .card.proteins .card-title { color: #38BDF8; }
-        .tag { padding: 0.2rem 0.7rem; border-radius: 99px; font-size: 0.8rem; font-weight: 700; }
+        .tag { padding: 0.2rem 0.7rem; border-radius: 99px; font-size: 0.78rem; font-weight: 700; }
+        .tag.carbs { background: var(--carbs-soft); color: var(--carbs-dark); }
         .tag.fats { background: var(--fats-soft); color: var(--fats-dark); }
         .tag.proteins { background: var(--proteins-soft); color: var(--proteins-dark); }
-        .info-block { background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; padding: 1rem; margin-bottom: 1rem; }
-        .info-block h3 { font-size: 1.05rem; margin-bottom: 0.4rem; }
-        .info-block ul { padding-right: 1.25rem; }
+        .info-block { background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; padding: 0.95rem; margin-bottom: 0.9rem; }
+        .info-block h3 { font-size: 1.02rem; margin-bottom: 0.4rem; }
+        .info-block ul { padding-right: 1.2rem; }
         .compare-table { width: 100%; border-collapse: collapse; margin-top: 0.5rem; }
-        .compare-table th, .compare-table td { padding: 0.8rem; text-align: right; border: 1px solid var(--border); }
+        .compare-table th, .compare-table td { padding: 0.75rem; text-align: right; border: 1px solid var(--border); font-size: 0.94rem; }
         .compare-table th { background: var(--surface-2); }
-        .fc-list { display: grid; gap: 1rem; }
+        .fc-list { display: grid; gap: 0.95rem; }
         .flashcard { height: 145px; perspective: 1000px; cursor: pointer; }
         .fc-inner { position: relative; width: 100%; height: 100%; transition: transform 0.5s; transform-style: preserve-3d; }
         .flashcard.flipped .fc-inner { transform: rotateY(180deg); }
-        .fc-face { position: absolute; width: 100%; height: 100%; backface-visibility: hidden; border-radius: 14px; padding: 1.1rem; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+        .fc-face { position: absolute; width: 100%; height: 100%; backface-visibility: hidden; border-radius: 14px; padding: 1.1rem; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; font-size: 0.95rem; }
         .fc-front { background: var(--surface-2); border: 2px solid var(--border); font-weight: 700; }
+        .carbs-fc .fc-front { border-color: #10B981; }
         .fats-fc .fc-front { border-color: #F59E0B; }
         .proteins-fc .fc-front { border-color: #0EA5E9; }
         .fc-back { transform: rotateY(180deg); color: white; font-weight: 500; }
+        .carbs-fc .fc-back { background: #059669; }
         .fats-fc .fc-back { background: #D97706; }
         .proteins-fc .fc-back { background: #0369A1; }
         .quiz-top-bar { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1rem 1.3rem; margin-bottom: 1.25rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem; }
         .btn-reset { background: var(--primary); color: white; border: none; padding: 0.5rem 1.1rem; border-radius: 10px; font-weight: 700; cursor: pointer; }
         .q-item { padding-bottom: 1.1rem; margin-bottom: 1.1rem; border-bottom: 1px dashed var(--border); }
-        .q-text { font-weight: 700; margin-bottom: 0.6rem; }
+        .q-text { font-weight: 700; margin-bottom: 0.6rem; font-size: 0.96rem; }
         .opt-list { display: flex; flex-direction: column; gap: 0.45rem; }
-        .opt-btn { text-align: right; background: var(--surface-2); border: 1.5px solid var(--border); color: var(--text); padding: 0.7rem 0.9rem; border-radius: 10px; cursor: pointer; }
+        .opt-btn { text-align: right; background: var(--surface-2); border: 1.5px solid var(--border); color: var(--text); padding: 0.65rem 0.85rem; border-radius: 10px; cursor: pointer; font-size: 0.92rem; }
         .opt-btn.correct { background: var(--success-soft); border-color: var(--success); font-weight: 700; }
         .opt-btn.wrong { background: var(--danger-soft); border-color: var(--danger); }
-        .q-exp { display: none; margin-top: 0.6rem; padding: 0.7rem; background: var(--surface-2); border-right: 4px solid var(--primary); border-radius: 8px; font-size: 0.9rem; }
+        .q-exp { display: none; margin-top: 0.6rem; padding: 0.7rem; background: var(--surface-2); border-right: 4px solid var(--primary); border-radius: 8px; font-size: 0.88rem; }
         .q-exp.show { display: block; }
         .victory-banner { display: none; background: #10B981; color: white; padding: 1.1rem; border-radius: var(--radius); text-align: center; margin-bottom: 1.25rem; font-weight: 800; }
         .victory-banner.show { display: block; }
         footer { text-align: center; padding: 1.2rem; color: var(--text-muted); font-size: 0.88rem; border-top: 1px solid var(--border); background: var(--surface); margin-top: 2rem; }
+
+        @media (max-width: 1050px) {
+            .grid-3 { grid-template-columns: 1fr; }
+        }
         @media (max-width: 860px) {
             .mobile-bar { display: flex; }
-            .sidebar { position: fixed; right: 0; top: 0; transform: translateX(100%); }
+            .sidebar { position: fixed; right: 0; top: 0; transform: translateX(100%); box-shadow: -4px 0 20px rgba(0,0,0,0.2); }
             .sidebar.open { transform: translateX(0); }
             .overlay.open { display: block; }
-            .grid-2 { grid-template-columns: 1fr; }
         }
     </style>
 </head>
 <body>
 
 <div class="mobile-bar">
-    <strong>🧬 ביו-מאסטר | כיתה ט'</strong>
-    <button class="menu-toggle" onclick="toggleSidebar()">☰ תפריט</button>
+    <strong style="cursor:pointer;" onclick="setMode('home')">🧬 ביו-מאסטר | כיתה ט'</strong>
+    <button type="button" class="menu-toggle" onclick="toggleSidebar()">☰ תפריט</button>
 </div>
 <div class="overlay" id="overlay" onclick="toggleSidebar()"></div>
 
 <div class="app">
     <aside class="sidebar" id="sidebar">
-        <div class="brand">
+        <div class="brand" onclick="setMode('home')">
             <div class="brand-icon">🧬</div>
             <div class="brand-text">
                 <h2>ביו-מאסטר</h2>
@@ -164,148 +212,95 @@
             </div>
         </div>
 
-        <div class="nav-label">סינון נושא</div>
-        <button class="nav-btn active" id="t-both" onclick="setTopic('both')">⚖️ שומנים וחלבונים יחד</button>
-        <button class="nav-btn" id="t-fats" onclick="setTopic('fats')">🥑 שומנים (עמ' 91–93)</button>
-        <button class="nav-btn" id="t-proteins" onclick="setTopic('proteins')">🥚 חלבונים (עמ' 94–99)</button>
+        <div class="nav-label">ניווט מהיר</div>
+        <button type="button" class="nav-btn active" id="m-home" onclick="setMode('home')">🏠 מסך הבית</button>
+        <button type="button" class="nav-btn" id="m-summary" onclick="setMode('summary')">📖 סיכום ותשובות</button>
+        <button type="button" class="nav-btn" id="m-compare" onclick="setMode('compare')">📊 טבלת השוואה</button>
+        <button type="button" class="nav-btn" id="m-flashcards" onclick="setMode('flashcards')">🃏 כרטיסיות שינון</button>
+        <button type="button" class="nav-btn" id="m-quiz" onclick="setMode('quiz')">🎯 בוחן אינטראקטיבי</button>
 
-        <div class="nav-label">מצבי למידה</div>
-        <button class="nav-btn active" id="m-summary" onclick="setMode('summary')">📖 סיכום ותשובות</button>
-        <button class="nav-btn" id="m-compare" onclick="setMode('compare')">📊 טבלת השוואה</button>
-        <button class="nav-btn" id="m-flashcards" onclick="setMode('flashcards')">🃏 כרטיסיות שינון</button>
-        <button class="nav-btn" id="m-quiz" onclick="setMode('quiz')">🎯 בוחן אינטראקטיבי</button>
+        <div class="nav-label">סינון נושא</div>
+        <button type="button" class="nav-btn active" id="t-all" onclick="setTopic('all')">⚖️ הכל יחד (3 הפרקים)</button>
+        <button type="button" class="nav-btn" id="t-carbs" onclick="setTopic('carbs')">🍞 פחמימות</button>
+        <button type="button" class="nav-btn" id="t-fats" onclick="setTopic('fats')">🥑 שומנים (עמ' 91–93)</button>
+        <button type="button" class="nav-btn" id="t-proteins" onclick="setTopic('proteins')">🥚 חלבונים (עמ' 94–99)</button>
 
         <div class="sidebar-footer">
-            <button class="theme-toggle" id="theme-btn" onclick="toggleTheme()">🌙 מצב לילה</button>
+            <button type="button" class="theme-toggle" id="theme-btn" onclick="toggleTheme()">🌙 מצב לילה</button>
         </div>
     </aside>
 
     <div class="main">
         <header class="hero">
-            <h1>הכנה מושלמת למבחן בביולוגיה</h1>
-            <p id="hero-sub">שומנים (עמ' 91–93) וחלבונים (עמ' 94–99) • כיתה ט'</p>
+            <h1 id="hero-title">ברוכים הבאים לביו-מאסטר 🧬</h1>
+            <p id="hero-sub">הכנה חכמה ומסודרת למבחן בביולוגיה • כיתה ט' (פחמימות, שומנים וחלבונים)</p>
         </header>
 
         <main class="content">
             <div class="search-bar" id="search-wrap">
-                <input type="text" class="search-input" placeholder="🔍 חפש מושג (ביורט, כולסטרול, טריגליצריד, חנקן...)" oninput="filterContent(this.value)">
+                <input type="text" id="search-input" class="search-input" placeholder="🔍 חפש מושג בכל החומר (עמילן, גליקוגן, תאית, ביורט, כולסטרול, חנקן...)" oninput="filterContent(this.value)">
             </div>
+            <div class="no-results" id="no-results">לא נמצאו תוצאות לחיפוש שלך. נסה מילה אחרת.</div>
 
-            <section id="sec-summary" class="section active">
-                <div class="grid-2" id="wrap-summary">
-                    <div class="card fats box-fats">
+            <!-- HOME DASHBOARD -->
+            <section id="sec-home" class="section active">
+                <div class="home-welcome">
+                    <h2>מה תרצה ללמוד עכשיו?</h2>
+                    <p>בחר פרק ספציפי או מצב תרגול כדי להתחיל</p>
+                </div>
+
+                <div class="home-grid">
+                    <div class="home-card carbs-border" onclick="quickStart('carbs', 'summary')">
+                        <div class="icon">🍞</div>
+                        <h3>פרק פחמימות</h3>
+                        <p>חד-סוכרים, דו-סוכרים, קשר גליקוזידי, עמילן, גליקוגן ותאית</p>
+                    </div>
+                    <div class="home-card fats-border" onclick="quickStart('fats', 'summary')">
+                        <div class="icon">🥑</div>
+                        <h3>פרק שומנים</h3>
+                        <p>עמודים 91–93: תפקידים, טריגליצרידים, כולסטרול וניסוי הנייר</p>
+                    </div>
+                    <div class="home-card proteins-border" onclick="quickStart('proteins', 'summary')">
+                        <div class="icon">🥚</div>
+                        <h3>פרק חלבונים</h3>
+                        <p>עמודים 94–99: חומצות אמיניות, DNA, דנטורציה ותמיסת ביורט</p>
+                    </div>
+                    <div class="home-card primary-border" onclick="quickStart('all', 'flashcards')">
+                        <div class="icon">🃏</div>
+                        <h3>כרטיסיות שינון</h3>
+                        <p>15 כרטיסיות מתהפכות לחזרה מהירה לפני המבחן</p>
+                    </div>
+                    <div class="home-card success-border" onclick="quickStart('all', 'quiz')">
+                        <div class="icon">🎯</div>
+                        <h3>בוחן אינטראקטיבי</h3>
+                        <p>18 שאלות אמריקאיות עם בדיקה מיידית, הסברים וציון</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SUMMARY -->
+            <section id="sec-summary" class="section">
+                <div class="grid-3" id="wrap-summary">
+                    <!-- CARBS -->
+                    <div class="card carbs box-carbs">
                         <div class="card-header">
-                            <div class="card-title">🥑 שומנים</div>
-                            <span class="tag fats">עמודים 91–93</span>
+                            <div class="card-title">🍞 פחמימות</div>
+                            <span class="tag carbs">סוכרים</span>
                         </div>
                         <div class="info-block searchable">
-                            <h3>⚡ תפקידי השומנים בגוף</h3>
+                            <h3>⚡ הרכב כימי ושלד פחמן</h3>
+                            <p>תרכובות <strong>אורגניות</strong> הבנויות משלד פחמן ומאטומים של <strong>פחמן (C), מימן (H) וחמצן (O)</strong>. משמשות כמקור אנרגיה עיקרי ומהיר לגוף, לחומרי תשמורת ולבנייה.</p>
+                        </div>
+                        <div class="info-block searchable">
+                            <h3>🍬 חד-סוכרים ודו-סוכרים</h3>
                             <ul>
-                                <li><strong>מאגר אנרגיה:</strong> חומרי תשמורת לשימוש עתידי.</li>
-                                <li><strong>בידוד תרמי:</strong> מניעת איבוד חום ושמירה על טמפ' הגוף.</li>
-                                <li><strong>הגנה:</strong> ריפוד והגנה על איברים פנימיים מזעזועים.</li>
-                                <li><strong>מבנה התא:</strong> מרכיב עיקרי בקרומי התאים.</li>
-                                <li><strong>חומרי מוצא:</strong> הורמונים סטרואידיים, ויטמין D ומלחי מרה.</li>
+                                <li><strong>חד-סוכרים:</strong> אבני הבניין הפשוטות של הפחמימות (כגון <strong>גלוקוז</strong>).</li>
+                                <li><strong>דו-סוכרים:</strong> בנויים מ-2 חד-סוכרים המחוברים ב<strong>קשר גליקוזידי</strong>.</li>
                             </ul>
                         </div>
                         <div class="info-block searchable">
-                            <h3>⚛️ הרכב כימי ותכונה משותפת</h3>
-                            <p>תרכובת אורגנית המורכבת מ<strong>פחמן (C), מימן (H) וחמצן (O)</strong>. אינם מסיסים במים (יוצרים שתי שכבות נפרדות).</p>
-                        </div>
-                        <div class="info-block searchable">
-                            <h3>🧱 מבנה ואבני בניין</h3>
+                            <h3>🌾 רב-סוכרים (אגירה ומבנה)</h3>
                             <ul>
-                                <li><strong>חומצות שומן:</strong> שרשרת פחמנים עם מימנים וקבוצה קרבוקסילית (COOH).</li>
-                                <li><strong>טריגליצרידים:</strong> מולקולת גליצרול אחת + 3 חומצות שומן.</li>
-                                <li><strong>כולסטרול:</strong> סטרואיד (4 טבעות פחמן), מצוי רק במזון מהחי.</li>
-                            </ul>
-                        </div>
-                        <div class="info-block searchable">
-                            <h3>🧪 בדיקת זיהוי במעבדה</h3>
-                            <p>טפטוף שמן או מעיכת חמאה על נייר משאירים <strong>כתם שקוף שאינו מתייבש ואינו נעלם</strong>.</p>
-                        </div>
-                    </div>
-
-                    <div class="card proteins box-proteins">
-                        <div class="card-header">
-                            <div class="card-title">🥚 חלבונים</div>
-                            <span class="tag proteins">עמודים 94–99</span>
-                        </div>
-                        <div class="info-block searchable">
-                            <h3>⚡ תפקידי החלבונים בגוף</h3>
-                            <ul>
-                                <li><strong>מבניים:</strong> קרטין (שיער/ציפורניים), שריר, קולגן.</li>
-                                <li><strong>תפקודיים:</strong> נוגדנים, המוגלובין, הורמונים (אינסולין) ואנזימים.</li>
-                            </ul>
-                        </div>
-                        <div class="info-block searchable">
-                            <h3>⚛️ הרכב כימי ואבני בניין</h3>
-                            <p>מכילים C, H, O וגם <strong>חנקן (N)</strong> (וחלקם גופרית). בנויים משרשראות של כ-20 חומצות אמיניות לפי סדר ה-<strong>DNA</strong>.</p>
-                        </div>
-                        <div class="info-block searchable">
-                            <h3>🌀 מבנה מרחבי ודנטורציה</h3>
-                            <p>מתקפלים למבנה מרחבי תלת-ממדי. <strong>טמפרטורה גבוהה</strong> או <strong>pH קיצוני</strong> הורסים אותו ופוגעים בפעילות.</p>
-                        </div>
-                        <div class="info-block searchable">
-                            <h3>🧪 בדיקת זיהוי (תמיסת ביורט)</h3>
-                            <ul>
-                                <li>מים מזוקקים / גלוקוז / עמילן: תכלת/כחול (אין חלבון).</li>
-                                <li>חלבון ביצה: הופך ל<strong>סגול</strong> (יש חלבון!).</li>
-                            </ul>
-                        </div>
-                    </div>
-                </div>
-            </section>
-
-            <section id="sec-compare" class="section">
-                <div class="card">
-                    <div class="card-header"><div class="card-title">📊 השוואה ראש בראש</div></div>
-                    <div style="overflow-x:auto;">
-                        <table class="compare-table">
-                            <thead><tr><th>קריטריון</th><th>🥑 שומנים</th><th>🥚 חלבונים</th></tr></thead>
-                            <tbody>
-                                <tr><td><strong>אטומים</strong></td><td>C, H, O</td><td>C, H, O, <strong>N</strong> (+גופרית בחלקם)</td></tr>
-                                <tr><td><strong>אבני בניין</strong></td><td>חומצות שומן (וגליצרול)</td><td>חומצות אמיניות (~20 סוגים)</td></tr>
-                                <tr><td><strong>מסיסות במים</strong></td><td>לא מסיסים</td><td>חלקם מסיסים</td></tr>
-                                <tr><td><strong>זיהוי</strong></td><td>נייר: כתם שקוף שלא מתייבש</td><td>ביורט: שינוי צבע לסגול</td></tr>
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-            </section>
-
-            <section id="sec-flashcards" class="section">
-                <div class="grid-2" id="wrap-flashcards">
-                    <div class="card fats box-fats"><div class="card-header"><div class="card-title">🃏 שומנים</div></div><div class="fc-list" id="fc-fats"></div></div>
-                    <div class="card proteins box-proteins"><div class="card-header"><div class="card-title">🃏 חלבונים</div></div><div class="fc-list" id="fc-proteins"></div></div>
-                </div>
-            </section>
-
-            <section id="sec-quiz" class="section">
-                <div class="victory-banner" id="victory-banner">🎉 כל הכבוד! ציון סופי: <span id="final-score"></span></div>
-                <div class="quiz-top-bar">
-                    <div><strong>נכונות: <span id="q-score">0</span></strong> | נענו: <span id="q-answered">0</span> / <span id="q-total">12</span></div>
-                    <button class="btn-reset" onclick="resetQuiz()">🔄 אפס בוחן</button>
-                </div>
-                <div class="grid-2" id="wrap-quiz">
-                    <div class="card fats box-fats" id="quiz-fats"></div>
-                    <div class="card proteins box-proteins" id="quiz-proteins"></div>
-                </div>
-            </section>
-        </main>
-        <footer>ביו-מאסטר • כיתה ט' • בהצלחה במבחן! 🚀</footer>
-    </div>
-</div>
-
-<script>
-    let currentTopic = 'both';
-    const fatsFC = [
-        { q: "מהי התכונה המשותפת לכל השומנים?", a: "הם אינם מסיסים במים (נפרדים לשתי שכבות)." },
-        { q: "ממה בנוי טריגליצריד?", a: "ממולקולת גליצרול אחת + 3 חומצות שומן." },
-        { q: "מה ההבדל בין שומן לשמן בטמפ' החדר?", a: "שומן מוצק (מהחי), שמן נוזלי (מהצומח)." },
-        { q: "איך מזהים שומן במעבדה?", a: "כתם שקוף על נייר שאינו מתייבש." },
-        { q: "מאיפה מגיע רוב הכולסטרול?", a: "רובו מיוצר בכבד, והשאר מהחי בלבד." }
-    ];
-    const protFC = [
-        { q: "מהן אבני הבניין של החלבונים?", a: "חומצות אמיניות (~20 סוגים שונים)." },
-        { q: "איזה אטום יי
+                                <li><strong>עמילן:</strong> רב-סוכר <strong>לאגירת אנרגיה</strong> (חומר תשמורת) בצמחים (תפוח אדמה, לחם).</li>
+                                <li><strong>גליקוגן:</strong> רב-סוכר <strong>לאגירת אנרגיה</strong> בבעלי חיים (כבד ושרירים).</li>
+                                <li><strong>תאית:</strong> רב-סוכר <strong>למבנה</strong> (דפנות תאי הצמח)
