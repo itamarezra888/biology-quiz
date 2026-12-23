@@ -2,7 +2,7 @@
 <html lang="he" dir="rtl">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>ביו-מאסטר | כיתה ט': פחמימות, שומנים וחלבונים</title>
     <style>
         :root {
@@ -28,9 +28,12 @@
             --danger-soft: #FEE2E2;
             --shadow: 0 8px 20px rgba(15, 23, 42, 0.08);
             --radius: 16px;
-            --sidebar-w: 270px;
+            --sidebar-w: 275px;
         }
-        [data-theme="dark"] {
+
+        /* Pure-CSS Dark Mode */
+        #theme-toggle-input:checked ~ .mobile-bar,
+        #theme-toggle-input:checked ~ .app {
             --bg: #0B1120;
             --surface: #1E293B;
             --surface-2: #0F172A;
@@ -40,80 +43,438 @@
             --carbs-soft: rgba(16, 185, 129, 0.18);
             --fats-soft: rgba(245, 158, 11, 0.18);
             --proteins-soft: rgba(14, 165, 233, 0.18);
-            --success-soft: rgba(16, 185, 129, 0.2);
-            --danger-soft: rgba(239, 68, 68, 0.2);
+            --success-soft: rgba(16, 185, 129, 0.22);
+            --danger-soft: rgba(239, 68, 68, 0.22);
             --shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
         }
-        * { box-sizing: border-box; font-family: system-ui, -apple-system, 'Segoe UI', Arial, sans-serif; margin: 0; padding: 0; }
-        body { background: var(--bg); color: var(--text); line-height: 1.65; transition: background 0.3s, color 0.3s; }
-        .app { display: flex; min-height: 100vh; }
+
+        * {
+            box-sizing: border-box;
+            font-family: system-ui, -apple-system, 'Segoe UI', Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            width: 100%;
+            overflow-x: clip;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.65;
+        }
+
+        /* Hidden state inputs driving Pure-CSS navigation, mobile drawer & theme */
+        .state-input {
+            position: fixed;
+            top: -20px;
+            right: -20px;
+            width: 1px;
+            height: 1px;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .app {
+            display: flex;
+            min-height: 100vh;
+            min-height: 100dvh;
+            background: var(--bg);
+            color: var(--text);
+            transition: background 0.25s, color 0.25s;
+        }
 
         /* Sidebar */
         .sidebar {
-            width: var(--sidebar-w); background: var(--surface); border-left: 1px solid var(--border);
-            padding: 1.5rem 1.1rem; display: flex; flex-direction: column;
-            position: sticky; top: 0; height: 100vh; overflow-y: auto; z-index: 1000;
-            transition: transform 0.3s ease;
+            width: var(--sidebar-w);
+            flex-shrink: 0;
+            background: var(--surface);
+            border-left: 1px solid var(--border);
+            padding: 1.35rem 1.1rem;
+            display: flex;
+            flex-direction: column;
+            position: sticky;
+            top: 0;
+            height: 100vh;
+            height: 100dvh;
+            overflow-y: auto;
+            z-index: 1000;
+            transition: transform 0.28s ease, visibility 0.28s ease;
         }
-        .brand { display: flex; align-items: center; gap: 0.75rem; padding-bottom: 1.25rem; border-bottom: 1px solid var(--border); margin-bottom: 1.25rem; cursor: pointer; }
-        .brand-icon { width: 44px; height: 44px; border-radius: 12px; background: linear-gradient(135deg, #2563EB, #0EA5E9); color: white; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; }
-        .brand-text h2 { font-size: 1.25rem; font-weight: 900; line-height: 1.2; }
-        .brand-text span { font-size: 0.8rem; color: var(--text-muted); }
-        .nav-label { font-size: 0.75rem; font-weight: 700; color: var(--text-muted); margin: 1rem 0 0.5rem 0.5rem; }
+
+        .sidebar-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.5rem;
+            padding-bottom: 1.1rem;
+            border-bottom: 1px solid var(--border);
+            margin-bottom: 1.1rem;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 0.7rem;
+            cursor: pointer;
+            text-decoration: none;
+            color: inherit;
+        }
+        .brand-icon {
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #2563EB, #0EA5E9);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.4rem;
+            flex-shrink: 0;
+        }
+        .brand-text h2 { font-size: 1.2rem; font-weight: 900; line-height: 1.2; }
+        .brand-text span { font-size: 0.78rem; color: var(--text-muted); }
+
+        .close-btn {
+            display: none;
+            background: var(--surface-2);
+            color: var(--text);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            width: 36px;
+            height: 36px;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .nav-label {
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            margin: 0.9rem 0.35rem 0.45rem;
+        }
+
         .nav-btn {
-            width: 100%; display: flex; align-items: center; gap: 0.6rem; padding: 0.75rem 0.9rem;
-            margin-bottom: 0.35rem; border-radius: 12px; border: 1px solid transparent;
-            background: transparent; color: var(--text); font-size: 0.96rem; font-weight: 500;
-            cursor: pointer; transition: all 0.2s; text-align: right;
+            width: 100%;
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            padding: 0.72rem 0.88rem;
+            margin-bottom: 0.35rem;
+            border-radius: 12px;
+            border: 1px solid transparent;
+            background: transparent;
+            color: var(--text);
+            font-size: 0.95rem;
+            font-weight: 500;
+            cursor: pointer;
+            text-align: right;
+            user-select: none;
+            transition: background 0.18s, color 0.18s;
         }
         .nav-btn:hover { background: var(--surface-2); }
-        .nav-btn.active { background: linear-gradient(135deg, #2563EB, #0EA5E9); color: white; font-weight: 700; }
-        .nav-btn.active-carbs { background: linear-gradient(135deg, #10B981, #059669); color: white; font-weight: 700; }
-        .nav-btn.active-fats { background: linear-gradient(135deg, #F59E0B, #D97706); color: white; font-weight: 700; }
-        .nav-btn.active-proteins { background: linear-gradient(135deg, #0EA5E9, #0284C7); color: white; font-weight: 700; }
 
-        .progress-card { background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; padding: 0.85rem; margin-bottom: 0.5rem; }
-        .progress-header { display: flex; justify-content: space-between; font-size: 0.82rem; font-weight: 700; margin-bottom: 0.4rem; }
-        .progress-track { width: 100%; height: 8px; background: var(--border); border-radius: 99px; overflow: hidden; }
-        .progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #10B981, #0EA5E9); border-radius: 99px; transition: width 0.4s; }
-        .sidebar-footer { margin-top: auto; padding-top: 1rem; border-top: 1px solid var(--border); }
-        .theme-toggle { width: 100%; padding: 0.65rem; border-radius: 10px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); font-weight: 700; cursor: pointer; }
+        /* Pure-CSS active states for navigation */
+        #pg-home:checked ~ .app #lbl-home,
+        #pg-summary:checked ~ .app #lbl-summary,
+        #pg-compare:checked ~ .app #lbl-compare,
+        #pg-flashcards:checked ~ .app #lbl-flashcards,
+        #pg-quiz:checked ~ .app #lbl-quiz {
+            background: linear-gradient(135deg, #2563EB, #0EA5E9);
+            color: #FFFFFF;
+            font-weight: 700;
+        }
 
-        /* Mobile Topbar */
-        .mobile-bar { display: none; background: var(--surface); border-bottom: 1px solid var(--border); padding: 0.8rem 1rem; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 900; }
-        .menu-toggle { background: var(--primary); color: white; border: none; border-radius: 10px; padding: 0.45rem 0.9rem; font-weight: 700; cursor: pointer; font-size: 0.95rem; }
-        .overlay { display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.5); z-index: 950; }
+        /* Pure-CSS active states for topic filters */
+        #tp-all:checked ~ .app #lbl-tp-all {
+            background: linear-gradient(135deg, #2563EB, #0EA5E9);
+            color: #FFFFFF;
+            font-weight: 700;
+        }
+        #tp-carbs:checked ~ .app #lbl-tp-carbs {
+            background: linear-gradient(135deg, #10B981, #059669);
+            color: #FFFFFF;
+            font-weight: 700;
+        }
+        #tp-fats:checked ~ .app #lbl-tp-fats {
+            background: linear-gradient(135deg, #F59E0B, #D97706);
+            color: #FFFFFF;
+            font-weight: 700;
+        }
+        #tp-proteins:checked ~ .app #lbl-tp-proteins {
+            background: linear-gradient(135deg, #0EA5E9, #0284C7);
+            color: #FFFFFF;
+            font-weight: 700;
+        }
 
-        /* Main */
-        .main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-        .hero { background: linear-gradient(135deg, #1E3A8A, #2563EB, #0EA5E9); color: white; padding: 2rem 1.8rem; }
-        .hero h1 { font-size: 1.9rem; font-weight: 900; margin-bottom: 0.25rem; }
-        .hero p { opacity: 0.92; font-size: 1rem; }
-        .content { max-width: 1180px; width: 100%; margin: 1.5rem auto; padding: 0 1.2rem; flex: 1; }
+        .progress-card {
+            background: var(--surface-2);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 0.85rem;
+            margin-bottom: 0.4rem;
+        }
+        .progress-header {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.82rem;
+            font-weight: 700;
+            margin-bottom: 0.4rem;
+        }
+        .progress-track {
+            width: 100%;
+            height: 8px;
+            background: var(--border);
+            border-radius: 99px;
+            overflow: hidden;
+        }
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #10B981, #0EA5E9);
+            border-radius: 99px;
+            transition: width 0.35s ease;
+        }
 
-        /* Search Bar */
-        .search-bar { margin-bottom: 1.25rem; position: relative; }
-        .search-input { width: 100%; padding: 0.85rem 1.1rem; border-radius: 12px; border: 1.5px solid var(--border); background: var(--surface); color: var(--text); font-size: 1rem; outline: none; box-shadow: 0 2px 6px rgba(0,0,0,0.03); }
+        .sidebar-footer {
+            margin-top: auto;
+            padding-top: 1rem;
+            border-top: 1px solid var(--border);
+        }
+        .theme-toggle {
+            display: block;
+            width: 100%;
+            padding: 0.65rem;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            background: var(--surface-2);
+            color: var(--text);
+            font-weight: 700;
+            text-align: center;
+            cursor: pointer;
+            user-select: none;
+        }
+        .theme-dark-label { display: none; }
+        #theme-toggle-input:checked ~ .app .theme-light-label { display: none; }
+        #theme-toggle-input:checked ~ .app .theme-dark-label { display: inline; }
+
+        /* Mobile Topbar & Overlay */
+        .mobile-bar {
+            display: none;
+            background: var(--surface);
+            color: var(--text);
+            border-bottom: 1px solid var(--border);
+            padding: 0.78rem 1rem;
+            align-items: center;
+            justify-content: space-between;
+            position: -webkit-sticky;
+            position: sticky;
+            top: 0;
+            z-index: 900;
+            width: 100%;
+        }
+        .mobile-brand {
+            font-weight: 800;
+            font-size: 1rem;
+            cursor: pointer;
+            color: var(--text);
+        }
+        .menu-toggle {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            background: var(--primary);
+            color: #FFFFFF;
+            border: none;
+            border-radius: 10px;
+            padding: 0.5rem 0.95rem;
+            font-weight: 700;
+            cursor: pointer;
+            font-size: 0.95rem;
+            user-select: none;
+            touch-action: manipulation;
+        }
+        .overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.52);
+            z-index: 950;
+            cursor: pointer;
+        }
+
+        /* Main layout */
+        .main {
+            flex: 1;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+        }
+        .hero {
+            background: linear-gradient(135deg, #1E3A8A, #2563EB, #0EA5E9);
+            color: #FFFFFF;
+            padding: 1.9rem 1.5rem;
+        }
+        .hero h1 { font-size: 1.85rem; font-weight: 900; margin-bottom: 0.25rem; }
+        .hero p { opacity: 0.93; font-size: 0.98rem; }
+        .hero-msg { display: none; }
+        #pg-home:checked ~ .app .hero-home,
+        #pg-summary:checked ~ .app .hero-summary,
+        #pg-compare:checked ~ .app .hero-compare,
+        #pg-flashcards:checked ~ .app .hero-flashcards,
+        #pg-quiz:checked ~ .app .hero-quiz {
+            display: block;
+        }
+
+        .content {
+            max-width: 1180px;
+            width: 100%;
+            margin: 1.4rem auto;
+            padding: 0 1.1rem;
+            flex: 1;
+        }
+
+        /* Search Bar (progressive enhancement via JS) */
+        .search-bar {
+            display: flex;
+            gap: 0.5rem;
+            align-items: center;
+            margin-bottom: 1.15rem;
+            position: relative;
+        }
+        .search-input {
+            width: 100%;
+            padding: 0.85rem 1.05rem;
+            border-radius: 12px;
+            border: 1.5px solid var(--border);
+            background: var(--surface);
+            color: var(--text);
+            font-size: 1rem;
+            outline: none;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.03);
+        }
         .search-input:focus { border-color: var(--primary); }
-        .no-results { display: none; text-align: center; padding: 2rem; background: var(--surface); border-radius: var(--radius); border: 1px dashed var(--border); color: var(--text-muted); margin-bottom: 1.5rem; font-weight: 600; }
+        .search-clear {
+            display: none;
+            flex-shrink: 0;
+            background: var(--surface);
+            color: var(--text-muted);
+            border: 1.5px solid var(--border);
+            border-radius: 12px;
+            padding: 0.82rem 0.95rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .search-clear.show { display: inline-flex; }
+        .search-status {
+            display: none;
+            font-size: 0.88rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 0.9rem;
+        }
+        .search-status.show { display: block; }
+        .no-results {
+            display: none;
+            text-align: center;
+            padding: 1.8rem;
+            background: var(--surface);
+            border-radius: var(--radius);
+            border: 1px dashed var(--border);
+            color: var(--text-muted);
+            margin-bottom: 1.4rem;
+            font-weight: 600;
+        }
+        .no-results.show { display: block; }
 
+        /* Pure-CSS Section switching */
         .section { display: none; }
-        .section.active { display: block; animation: fadeIn 0.25s ease; }
-        @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+        #pg-home:checked ~ .app #sec-home,
+        #pg-summary:checked ~ .app #sec-summary,
+        #pg-compare:checked ~ .app #sec-compare,
+        #pg-flashcards:checked ~ .app #sec-flashcards,
+        #pg-quiz:checked ~ .app #sec-quiz {
+            display: block;
+            animation: fadeIn 0.22s ease;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Pure-CSS Topic filtering */
+        #tp-carbs:checked ~ .app .box-fats,
+        #tp-carbs:checked ~ .app .box-proteins,
+        #tp-fats:checked ~ .app .box-carbs,
+        #tp-fats:checked ~ .app .box-proteins,
+        #tp-proteins:checked ~ .app .box-carbs,
+        #tp-proteins:checked ~ .app .box-fats {
+            display: none !important;
+        }
+        #tp-carbs:checked ~ .app .grid-3,
+        #tp-fats:checked ~ .app .grid-3,
+        #tp-proteins:checked ~ .app .grid-3 {
+            grid-template-columns: 1fr;
+        }
+
+        /* Inline topic bar inside Summary / Flashcards / Quiz for convenience */
+        .topic-pills {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-bottom: 1.15rem;
+        }
+        .pill {
+            padding: 0.45rem 0.9rem;
+            border-radius: 99px;
+            border: 1.5px solid var(--border);
+            background: var(--surface);
+            color: var(--text);
+            font-size: 0.88rem;
+            font-weight: 600;
+            cursor: pointer;
+            user-select: none;
+        }
+        #tp-all:checked ~ .app .pill-all { background: var(--primary); color: #FFFFFF; border-color: var(--primary); }
+        #tp-carbs:checked ~ .app .pill-carbs { background: var(--carbs); color: #FFFFFF; border-color: var(--carbs); }
+        #tp-fats:checked ~ .app .pill-fats { background: var(--fats); color: #FFFFFF; border-color: var(--fats); }
+        #tp-proteins:checked ~ .app .pill-proteins { background: var(--proteins); color: #FFFFFF; border-color: var(--proteins); }
 
         /* Home Dashboard */
-        .home-welcome { text-align: center; margin-bottom: 1.8rem; }
-        .home-welcome h2 { font-size: 1.7rem; font-weight: 900; margin-bottom: 0.4rem; }
-        .home-welcome p { color: var(--text-muted); font-size: 1.05rem; }
-        .home-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 1.15rem; margin-bottom: 1.8rem; }
-        .home-card {
-            background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
-            padding: 1.4rem; text-align: center; box-shadow: var(--shadow); cursor: pointer;
-            transition: transform 0.2s, border-color 0.2s; display: flex; flex-direction: column; align-items: center; gap: 0.55rem;
+        .home-welcome { text-align: center; margin-bottom: 1.6rem; }
+        .home-welcome h2 { font-size: 1.65rem; font-weight: 900; margin-bottom: 0.35rem; }
+        .home-welcome p { color: var(--text-muted); font-size: 1.02rem; }
+        .home-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(215px, 1fr));
+            gap: 1.1rem;
+            margin-bottom: 1.6rem;
         }
-        .home-card:hover { transform: translateY(-4px); border-color: var(--primary); }
+        .home-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 1.35rem;
+            text-align: center;
+            box-shadow: var(--shadow);
+            cursor: pointer;
+            text-decoration: none;
+            color: var(--text);
+            transition: transform 0.18s, border-color 0.18s;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.5rem;
+            user-select: none;
+            touch-action: manipulation;
+        }
+        .home-card:hover { transform: translateY(-3px); border-color: var(--primary); }
+        .home-card:active { transform: scale(0.98); }
         .home-card .icon { font-size: 2.2rem; }
-        .home-card h3 { font-size: 1.15rem; font-weight: 800; }
+        .home-card h3 { font-size: 1.14rem; font-weight: 800; }
         .home-card p { font-size: 0.88rem; color: var(--text-muted); }
         .home-card.carbs-border { border-top: 5px solid var(--carbs); }
         .home-card.fats-border { border-top: 5px solid var(--fats); }
@@ -121,186 +482,100 @@
         .home-card.primary-border { border-top: 5px solid var(--primary); }
         .home-card.success-border { border-top: 5px solid var(--success); }
 
-        .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.25rem; align-items: start; }
-        .grid-3.single { grid-template-columns: 1fr; }
-        .hidden { display: none !important; }
-        .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.4rem; box-shadow: var(--shadow); margin-bottom: 1.25rem; }
+        /* Cards & Grid */
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1.2rem;
+            align-items: start;
+        }
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 1.35rem;
+            box-shadow: var(--shadow);
+            margin-bottom: 1.2rem;
+        }
         .card.carbs { border-top: 6px solid var(--carbs); }
         .card.fats { border-top: 6px solid var(--fats); }
         .card.proteins { border-top: 6px solid var(--proteins); }
-        .card-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1rem; padding-bottom: 0.6rem; border-bottom: 2px solid var(--border); flex-wrap: wrap; gap: 0.5rem; }
-        .card-title { font-size: 1.3rem; font-weight: 900; }
+        .card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 0.95rem;
+            padding-bottom: 0.55rem;
+            border-bottom: 2px solid var(--border);
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+        .card-title { font-size: 1.26rem; font-weight: 900; }
         .card.carbs .card-title { color: var(--carbs-dark); }
         .card.fats .card-title { color: var(--fats-dark); }
         .card.proteins .card-title { color: var(--proteins-dark); }
-        [data-theme="dark"] .card.carbs .card-title { color: #34D399; }
-        [data-theme="dark"] .card.fats .card-title { color: #FBBF24; }
-        [data-theme="dark"] .card.proteins .card-title { color: #38BDF8; }
-        .tag { padding: 0.2rem 0.7rem; border-radius: 99px; font-size: 0.78rem; font-weight: 700; }
+        #theme-toggle-input:checked ~ .app .card.carbs .card-title { color: #34D399; }
+        #theme-toggle-input:checked ~ .app .card.fats .card-title { color: #FBBF24; }
+        #theme-toggle-input:checked ~ .app .card.proteins .card-title { color: #38BDF8; }
+
+        .tag { padding: 0.2rem 0.68rem; border-radius: 99px; font-size: 0.78rem; font-weight: 700; }
         .tag.carbs { background: var(--carbs-soft); color: var(--carbs-dark); }
         .tag.fats { background: var(--fats-soft); color: var(--fats-dark); }
         .tag.proteins { background: var(--proteins-soft); color: var(--proteins-dark); }
-        .info-block { background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; padding: 0.95rem; margin-bottom: 0.9rem; }
-        .info-block h3 { font-size: 1.02rem; margin-bottom: 0.4rem; }
+        #theme-toggle-input:checked ~ .app .tag.carbs { color: #6EE7B7; }
+        #theme-toggle-input:checked ~ .app .tag.fats { color: #FCD34D; }
+        #theme-toggle-input:checked ~ .app .tag.proteins { color: #7DD3FC; }
+
+        .info-block {
+            background: var(--surface-2);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 0.95rem;
+            margin-bottom: 0.9rem;
+        }
+        .info-block.filtered-out { display: none; }
+        .info-block h3 { font-size: 1.01rem; margin-bottom: 0.35rem; }
         .info-block ul { padding-right: 1.2rem; }
-        .compare-table { width: 100%; border-collapse: collapse; margin-top: 0.5rem; }
-        .compare-table th, .compare-table td { padding: 0.75rem; text-align: right; border: 1px solid var(--border); font-size: 0.94rem; }
+
+        /* Compare table */
+        .compare-table { width: 100%; border-collapse: collapse; margin-top: 0.4rem; min-width: 560px; }
+        .compare-table th, .compare-table td { padding: 0.75rem; text-align: right; border: 1px solid var(--border); font-size: 0.93rem; }
         .compare-table th { background: var(--surface-2); }
+
+        /* Pure-CSS Flashcards */
         .fc-list { display: grid; gap: 0.95rem; }
-        .flashcard { height: 145px; perspective: 1000px; cursor: pointer; }
-        .fc-inner { position: relative; width: 100%; height: 100%; transition: transform 0.5s; transform-style: preserve-3d; }
-        .flashcard.flipped .fc-inner { transform: rotateY(180deg); }
-        .fc-face { position: absolute; width: 100%; height: 100%; backface-visibility: hidden; border-radius: 14px; padding: 1.1rem; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; font-size: 0.95rem; }
-        .fc-front { background: var(--surface-2); border: 2px solid var(--border); font-weight: 700; }
-        .carbs-fc .fc-front { border-color: #10B981; }
-        .fats-fc .fc-front { border-color: #F59E0B; }
-        .proteins-fc .fc-front { border-color: #0EA5E9; }
-        .fc-back { transform: rotateY(180deg); color: white; font-weight: 500; }
-        .carbs-fc .fc-back { background: #059669; }
-        .fats-fc .fc-back { background: #D97706; }
-        .proteins-fc .fc-back { background: #0369A1; }
-        .quiz-top-bar { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1rem 1.3rem; margin-bottom: 1.25rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem; }
-        .btn-reset { background: var(--primary); color: white; border: none; padding: 0.5rem 1.1rem; border-radius: 10px; font-weight: 700; cursor: pointer; }
-        .q-item { padding-bottom: 1.1rem; margin-bottom: 1.1rem; border-bottom: 1px dashed var(--border); }
-        .q-text { font-weight: 700; margin-bottom: 0.6rem; font-size: 0.96rem; }
-        .opt-list { display: flex; flex-direction: column; gap: 0.45rem; }
-        .opt-btn { text-align: right; background: var(--surface-2); border: 1.5px solid var(--border); color: var(--text); padding: 0.65rem 0.85rem; border-radius: 10px; cursor: pointer; font-size: 0.92rem; }
-        .opt-btn.correct { background: var(--success-soft); border-color: var(--success); font-weight: 700; }
-        .opt-btn.wrong { background: var(--danger-soft); border-color: var(--danger); }
-        .q-exp { display: none; margin-top: 0.6rem; padding: 0.7rem; background: var(--surface-2); border-right: 4px solid var(--primary); border-radius: 8px; font-size: 0.88rem; }
-        .q-exp.show { display: block; }
-        .victory-banner { display: none; background: #10B981; color: white; padding: 1.1rem; border-radius: var(--radius); text-align: center; margin-bottom: 1.25rem; font-weight: 800; }
-        .victory-banner.show { display: block; }
-        footer { text-align: center; padding: 1.2rem; color: var(--text-muted); font-size: 0.88rem; border-top: 1px solid var(--border); background: var(--surface); margin-top: 2rem; }
-
-        @media (max-width: 1050px) {
-            .grid-3 { grid-template-columns: 1fr; }
+        .flashcard {
+            display: block;
+            height: 150px;
+            perspective: 1000px;
+            cursor: pointer;
+            position: relative;
+            user-select: none;
+            touch-action: manipulation;
         }
-        @media (max-width: 860px) {
-            .mobile-bar { display: flex; }
-            .sidebar { position: fixed; right: 0; top: 0; transform: translateX(100%); box-shadow: -4px 0 20px rgba(0,0,0,0.2); }
-            .sidebar.open { transform: translateX(0); }
-            .overlay.open { display: block; }
+        .fc-check {
+            position: absolute;
+            opacity: 0;
+            pointer-events: none;
         }
-    </style>
-</head>
-<body>
-
-<div class="mobile-bar">
-    <strong style="cursor:pointer;" onclick="setMode('home')">🧬 ביו-מאסטר | כיתה ט'</strong>
-    <button type="button" class="menu-toggle" onclick="toggleSidebar()">☰ תפריט</button>
-</div>
-<div class="overlay" id="overlay" onclick="toggleSidebar()"></div>
-
-<div class="app">
-    <aside class="sidebar" id="sidebar">
-        <div class="brand" onclick="setMode('home')">
-            <div class="brand-icon">🧬</div>
-            <div class="brand-text">
-                <h2>ביו-מאסטר</h2>
-                <span>ביולוגיה • כיתה ט'</span>
-            </div>
-        </div>
-
-        <div class="progress-card">
-            <div class="progress-header">
-                <span>התקדמות בבוחן</span>
-                <span id="sidebar-pct">0%</span>
-            </div>
-            <div class="progress-track">
-                <div class="progress-fill" id="sidebar-fill"></div>
-            </div>
-        </div>
-
-        <div class="nav-label">ניווט מהיר</div>
-        <button type="button" class="nav-btn active" id="m-home" onclick="setMode('home')">🏠 מסך הבית</button>
-        <button type="button" class="nav-btn" id="m-summary" onclick="setMode('summary')">📖 סיכום ותשובות</button>
-        <button type="button" class="nav-btn" id="m-compare" onclick="setMode('compare')">📊 טבלת השוואה</button>
-        <button type="button" class="nav-btn" id="m-flashcards" onclick="setMode('flashcards')">🃏 כרטיסיות שינון</button>
-        <button type="button" class="nav-btn" id="m-quiz" onclick="setMode('quiz')">🎯 בוחן אינטראקטיבי</button>
-
-        <div class="nav-label">סינון נושא</div>
-        <button type="button" class="nav-btn active" id="t-all" onclick="setTopic('all')">⚖️ הכל יחד (3 הפרקים)</button>
-        <button type="button" class="nav-btn" id="t-carbs" onclick="setTopic('carbs')">🍞 פחמימות</button>
-        <button type="button" class="nav-btn" id="t-fats" onclick="setTopic('fats')">🥑 שומנים (עמ' 91–93)</button>
-        <button type="button" class="nav-btn" id="t-proteins" onclick="setTopic('proteins')">🥚 חלבונים (עמ' 94–99)</button>
-
-        <div class="sidebar-footer">
-            <button type="button" class="theme-toggle" id="theme-btn" onclick="toggleTheme()">🌙 מצב לילה</button>
-        </div>
-    </aside>
-
-    <div class="main">
-        <header class="hero">
-            <h1 id="hero-title">ברוכים הבאים לביו-מאסטר 🧬</h1>
-            <p id="hero-sub">הכנה חכמה ומסודרת למבחן בביולוגיה • כיתה ט' (פחמימות, שומנים וחלבונים)</p>
-        </header>
-
-        <main class="content">
-            <div class="search-bar" id="search-wrap">
-                <input type="text" id="search-input" class="search-input" placeholder="🔍 חפש מושג בכל החומר (עמילן, גליקוגן, תאית, ביורט, כולסטרול, חנקן...)" oninput="filterContent(this.value)">
-            </div>
-            <div class="no-results" id="no-results">לא נמצאו תוצאות לחיפוש שלך. נסה מילה אחרת.</div>
-
-            <!-- HOME DASHBOARD -->
-            <section id="sec-home" class="section active">
-                <div class="home-welcome">
-                    <h2>מה תרצה ללמוד עכשיו?</h2>
-                    <p>בחר פרק ספציפי או מצב תרגול כדי להתחיל</p>
-                </div>
-
-                <div class="home-grid">
-                    <div class="home-card carbs-border" onclick="quickStart('carbs', 'summary')">
-                        <div class="icon">🍞</div>
-                        <h3>פרק פחמימות</h3>
-                        <p>חד-סוכרים, דו-סוכרים, קשר גליקוזידי, עמילן, גליקוגן ותאית</p>
-                    </div>
-                    <div class="home-card fats-border" onclick="quickStart('fats', 'summary')">
-                        <div class="icon">🥑</div>
-                        <h3>פרק שומנים</h3>
-                        <p>עמודים 91–93: תפקידים, טריגליצרידים, כולסטרול וניסוי הנייר</p>
-                    </div>
-                    <div class="home-card proteins-border" onclick="quickStart('proteins', 'summary')">
-                        <div class="icon">🥚</div>
-                        <h3>פרק חלבונים</h3>
-                        <p>עמודים 94–99: חומצות אמיניות, DNA, דנטורציה ותמיסת ביורט</p>
-                    </div>
-                    <div class="home-card primary-border" onclick="quickStart('all', 'flashcards')">
-                        <div class="icon">🃏</div>
-                        <h3>כרטיסיות שינון</h3>
-                        <p>15 כרטיסיות מתהפכות לחזרה מהירה לפני המבחן</p>
-                    </div>
-                    <div class="home-card success-border" onclick="quickStart('all', 'quiz')">
-                        <div class="icon">🎯</div>
-                        <h3>בוחן אינטראקטיבי</h3>
-                        <p>18 שאלות אמריקאיות עם בדיקה מיידית, הסברים וציון</p>
-                    </div>
-                </div>
-            </section>
-
-            <!-- SUMMARY -->
-            <section id="sec-summary" class="section">
-                <div class="grid-3" id="wrap-summary">
-                    <!-- CARBS -->
-                    <div class="card carbs box-carbs">
-                        <div class="card-header">
-                            <div class="card-title">🍞 פחמימות</div>
-                            <span class="tag carbs">סוכרים</span>
-                        </div>
-                        <div class="info-block searchable">
-                            <h3>⚡ הרכב כימי ושלד פחמן</h3>
-                            <p>תרכובות <strong>אורגניות</strong> הבנויות משלד פחמן ומאטומים של <strong>פחמן (C), מימן (H) וחמצן (O)</strong>. משמשות כמקור אנרגיה עיקרי ומהיר לגוף, לחומרי תשמורת ולבנייה.</p>
-                        </div>
-                        <div class="info-block searchable">
-                            <h3>🍬 חד-סוכרים ודו-סוכרים</h3>
-                            <ul>
-                                <li><strong>חד-סוכרים:</strong> אבני הבניין הפשוטות של הפחמימות (כגון <strong>גלוקוז</strong>).</li>
-                                <li><strong>דו-סוכרים:</strong> בנויים מ-2 חד-סוכרים המחוברים ב<strong>קשר גליקוזידי</strong>.</li>
-                            </ul>
-                        </div>
-                        <div class="info-block searchable">
-                            <h3>🌾 רב-סוכרים (אגירה ומבנה)</h3>
-                            <ul>
-                                <li><strong>עמילן:</strong> רב-סוכר <strong>לאגירת אנרגיה</strong> (חומר תשמורת) בצמחים (תפוח אדמה, לחם).</li>
-                                <li><strong>גליקוגן:</strong> רב-סוכר <strong>לאגירת אנרגיה</strong> בבעלי חיים (כבד ושרירים).</li>
-                                <li><strong>תאית:</strong> רב-סוכר <strong>למבנה</strong> (דפנות תאי הצמח)
+        .fc-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transition: transform 0.45s;
+            -webkit-transform-style: preserve-3d;
+            transform-style: preserve-3d;
+        }
+        .fc-check:checked + .fc-inner { transform: rotateY(180deg); }
+        .fc-face {
+            position: absolute;
+            inset: 0;
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+            border-radius: 14px;
+            padding: 1.05rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+  
